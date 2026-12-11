@@ -1,5 +1,5 @@
 import { DownloadIcon, MoonIcon, SunIcon } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
 	AnnualCard,
 	Kpis,
@@ -23,7 +23,25 @@ const h2 = "text-lg font-semibold tracking-tight";
 const grid = "grid grid-cols-1 gap-4 lg:grid-cols-12";
 
 export default function App() {
-	const [st, setSt] = useState("ANAMBRA");
+	const [st, setStState] = useState(() => {
+		const state = new URLSearchParams(window.location.search).get("state");
+		return state && STATES.includes(state) ? state : "ANAMBRA";
+	});
+	const setSt = useCallback((state: string) => {
+		if (!STATES.includes(state)) return;
+		setStState(state);
+		const url = new URL(window.location.href);
+		url.searchParams.set("state", state);
+		window.history.pushState({}, "", url);
+	}, []);
+	useEffect(() => {
+		const syncStateFromUrl = () => {
+			const state = new URLSearchParams(window.location.search).get("state");
+			setStState(state && STATES.includes(state) ? state : "ANAMBRA");
+		};
+		window.addEventListener("popstate", syncStateFromUrl);
+		return () => window.removeEventListener("popstate", syncStateFromUrl);
+	}, []);
 	const [yr, setYr] = useState<Year>("all");
 	const [dark, setDark] = useState(
 		document.documentElement.classList.contains("dark"),
