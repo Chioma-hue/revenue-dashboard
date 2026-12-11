@@ -34,15 +34,34 @@ export default function App() {
 		url.searchParams.set("state", state);
 		window.history.pushState({}, "", url);
 	}, []);
+	const [yr, setYrState] = useState<Year>(() => {
+		const year = new URLSearchParams(window.location.search).get("year");
+		if (year === "all") return "all";
+		const numericYear = Number(year);
+		return year && YEARS.includes(numericYear) ? numericYear : "all";
+	});
+	const setYr = useCallback((year: Year) => {
+		setYrState(year);
+		const url = new URL(window.location.href);
+		url.searchParams.set("year", String(year));
+		window.history.pushState({}, "", url);
+	}, []);
 	useEffect(() => {
 		const syncStateFromUrl = () => {
-			const state = new URLSearchParams(window.location.search).get("state");
+			const params = new URLSearchParams(window.location.search);
+			const state = params.get("state");
 			setStState(state && STATES.includes(state) ? state : "ANAMBRA");
+			const year = params.get("year");
+			if (year === "all") {
+				setYrState("all");
+			} else {
+				const numericYear = Number(year);
+				setYrState(year && YEARS.includes(numericYear) ? numericYear : "all");
+			}
 		};
 		window.addEventListener("popstate", syncStateFromUrl);
 		return () => window.removeEventListener("popstate", syncStateFromUrl);
 	}, []);
-	const [yr, setYr] = useState<Year>("all");
 	const [dark, setDark] = useState(
 		document.documentElement.classList.contains("dark"),
 	);
